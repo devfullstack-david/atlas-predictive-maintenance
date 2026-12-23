@@ -37,6 +37,7 @@ These ranges are simulation parameters, not certified equipment limits. Normal o
 | failure_type | One of the six categories below for failures; empty for maintenance. |
 | start_timestamp | Event start date and time. |
 | end_timestamp | Event end date and time; initial dataset contains completed events only. |
+| maintenance_type | PREVENTIVE or CORRECTIVE for maintenance events; empty for failures. |
 
 Failure categories: SPINDLE_FAILURE, TOOL_FAILURE, COOLING_SYSTEM_FAILURE, MOTOR_AXIS_FAILURE, LUBRICATION_FAILURE, OPERATOR_SETUP_ERROR. Operator setup errors may have no detectable sensor precursor.
 
