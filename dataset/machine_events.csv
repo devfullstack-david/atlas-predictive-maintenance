@@ -1,1 +1,1 @@
-event_id,serial_number,event_type,failure_type,start_timestamp,end_timestamp
+event_id,serial_number,event_type,failure_type,start_timestamp,end_timestamp,maintenance_type
