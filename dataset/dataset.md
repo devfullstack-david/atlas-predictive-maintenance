@@ -1,7 +1,7 @@
 # Atlas Steelworks — Dataset specification
 
 ## Machine telemetry (machine_telemetry.csv)
-One reading per machine per hour. Single Brazilian plant; timestamps use São Paulo time (UTC-03:00), consistently across both files.
+One reading per machine every five minutes during operation. Single Brazilian plant; timestamps use São Paulo time (UTC-03:00), consistently across both files.
 
 | Field | Definition |
 |---|---|
@@ -25,7 +25,7 @@ One reading per machine per hour. Single Brazilian plant; timestamps use São Pa
 
 Initial operating hours: new machines 0–5,000; intermediate >5,000–15,000; older >15,000–30,000. The counter may exceed 30,000. Two eight-hour shifts Monday–Friday, up to 16 operating hours per day, excluding downtime and idle periods.
 
-These ranges are simulation parameters, not certified equipment limits. Normal operating measurements should predominate. Motor load, temperature and vibration may correlate; overloads are uncommon and temporary. Coolant pressure may be zero when off. Failure signatures vary by model and machine; not every failure has a detectable precursor. Exact distributions and idle-state handling remain to be defined.
+These ranges are simulation parameters, not certified equipment limits. Normal operating measurements should predominate. Motor load, temperature and vibration may correlate; overloads are uncommon and temporary. Coolant pressure may be zero when off. Failure signatures vary by model and machine; not every failure has a detectable precursor. No telemetry or operating-hour increments during downtime. Statistical validation remains pending.
 
 ## Machine events (machine_events.csv)
 
@@ -33,7 +33,7 @@ These ranges are simulation parameters, not certified equipment limits. Normal o
 |---|---|
 | event_id | Unique sequential integer starting at 1. |
 | serial_number | Same machine identifier as telemetry. |
-| event_type | failure or maintenance. |
+| event_type | FAILURE or MAINTENANCE (target schema). |
 | failure_type | One of the six categories below for failures; empty for maintenance. |
 | start_timestamp | Event start date and time. |
 | end_timestamp | Event end date and time; initial dataset contains completed events only. |
@@ -41,4 +41,18 @@ These ranges are simulation parameters, not certified equipment limits. Normal o
 Failure categories: SPINDLE_FAILURE, TOOL_FAILURE, COOLING_SYSTEM_FAILURE, MOTOR_AXIS_FAILURE, LUBRICATION_FAILURE, OPERATOR_SETUP_ERROR. Operator setup errors may have no detectable sensor precursor.
 
 ## Integration and validation
-Join by serial number and time. Use only information available before the prediction cutoff for model features. Validate unique telemetry keys (serial_number, timestamp), unique event IDs, matching serial numbers, consistent model mapping, valid timestamps and event end >= start, permitted categories and measurement ranges. Exact generation distributions, simulation dates and cleaning implementation remain pending. The CSVs currently contain headers only.
+Join by serial number and time. Use only information available before the prediction cutoff for model features. Validate unique telemetry keys (serial_number, timestamp), unique event IDs, matching serial numbers, consistent model mapping, valid timestamps and event end >= start, permitted categories and measurement ranges. Statistical validation and cleaning implementation remain pending. The CSVs currently contain headers only.
+
+## Approved simulation design
+
+- Period: 2024-01-01 through 2026-12-22. Four existing machines start in 2024, three new machines in February 2025 and three in January 2026.
+- Target failure frequency: 10–12 per machine-year. Failure mix: tool 30%, spindle 15%, cooling 20%, motor axis 10%, lubrication 15%, operator setup 10%.
+- Corrective maintenance follows every failure. Preventive maintenance occurs every 450–550 effective operating hours, with partial degradation reduction. Operating hours never reset.
+- Target event schema adds `maintenance_type` (PREVENTIVE or CORRECTIVE; blank for failures).
+- Progressive precursor windows in operating hours: spindle 24–72, tool 2–16, cooling 4–24, motor axis 48–120, lubrication 16–72. Operator errors have no mandatory precursor.
+- Progressive failure probabilities: spindle 90%, tool 70%, cooling 75%, motor axis 90%, lubrication 85%, operator setup 0%. Progressive intensity mix: light 25%, moderate 50%, severe 25%.
+- Corrective recovery returns affected measurements predominantly to normal, with 15–60 minutes of stabilization.
+
+## Implementation status
+
+The generator is intended to be a single self-explanatory Python file without comments or external dependencies. Both CSV templates remain header-only; generated data is not committed or stored in the project Space. The prototype has been reviewed for readability. Uppercase event labels, preventive intervention in active degradation, and template alignment still require implementation verification. Statistical analysis is scheduled for 2026-12-23; the dataset is not yet statistically validated.
