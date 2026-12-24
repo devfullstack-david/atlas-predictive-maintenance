@@ -37,6 +37,7 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 3.5 | Lag-1 sensor autocorrelation by machine | Reviewed: across 10 machines, 5-minute Pearson autocorrelation ranges: vibration 0.8099–0.8919, temperature 0.6284–0.8023, motor load 0.3534–0.4091, coolant pressure 0.1845–0.3333; nonconsecutive gaps excluded | `python dataset/scripts/validate_sensor_autocorrelation.py` |
 | 3.6 | Multi-lag sensor autocorrelation | Reviewed: autocorrelation declines monotonically from 5 to 60 minutes for all four sensors on all 10 machines; 60-minute ranges: vibration 0.6982–0.8368, temperature 0.3202–0.6702, motor load 0.1102–0.1842, coolant pressure 0.0240–0.1968 | `python dataset/scripts/validate_sensor_multilag_autocorrelation.py` |
 | 3.7 | Cross-sensor lagged Pearson correlations | Reviewed: motor-load→temperature falls from 0.5513 (0m) to 0.2456 (60m); vibration→temperature stays near 0.57; pressure→temperature falls from 0.0921 to 0.0114. Correlations are associative, not causal | `python dataset/scripts/validate_lagged_sensor_correlations.py` |
+| 3.8 | Forward versus reverse lagged correlations | Reviewed: strongest directional difference at 60m for vibration→temperature versus temperature→vibration (+0.0874); motor load→temperature +0.0318 at 60m; no causal conclusion | `python dataset/scripts/validate_lag_directionality.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
@@ -47,7 +48,7 @@ All eight checks (1.1–1.8) passed on the locally generated dataset using seed 
 ## Remaining validation groups
 
 - Descriptive statistics and distributions: 2.1–2.10 reviewed. Histogram visualization passed after y-axis correction; extreme tails and predictive adequacy remain for later temporal and ML-readiness validations. Final task review remains open.
-- Sensor correlations and dependencies: 3.1–3.7 reviewed; next check directional comparison of lagged correlations at 5/15/30/60 minutes using `python dataset/scripts/validate_lag_directionality.py`; nonlinear effects remain pending.
+- Sensor correlations and dependencies: 3.1–3.8 reviewed; next check nonlinear associations via source decile-binned target means using `python dataset/scripts/validate_nonlinear_sensor_associations.py`.
 - Failure and maintenance patterns.
 - Temporal degradation and maintenance recovery.
 - Machine learning readiness.
