@@ -23,7 +23,7 @@ BOTTOM = 75
 
 
 def plot(sensor, values, totals):
-    maximum = max(max(group) for group in values.values())
+    maximum = max(count / totals[model] for model, group in values.items() for count in group)
     plot_width = WIDTH - LEFT - RIGHT
     plot_height = HEIGHT - TOP - BOTTOM
     minimum, limit = SENSORS[sensor]
