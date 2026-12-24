@@ -49,6 +49,9 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 6.1–6.4 | Preliminary ML labeling and temporal split | Diagnostic only: 65,862 rows labeled positive around 233 failures under provisional 24-operating-hour horizon; train/validation/test positive shares 6.55%/6.53%/6.80%. Per-machine 70/15/15 splits have mismatched calendar cutoffs; label censoring/intervening-maintenance handling not yet leakage-safe | Same command (Phase 6) |
 | 6.5 | ML readiness decision | NOT APPROVED: address event-aware labeling, censoring at preventive/corrective stops, common chronological cutoffs and episode/split boundary purging; then measure class-wise and episode-level performance on an untouched holdout. Descriptive class differences alone are insufficient | Same command (Phase 6); follow-up checks required |
 
+| 5.4–5.6 | Precursor coverage, control-window alerts, recovery by model | Reviewed: 223 eligible failure episodes; exploratory flag rates vary by type and model; 182/2,158 sampled normal control windows flagged (8.43%, range 7.45–10.25% by model). Post-corrective vibration and temperature reductions occur in all models. These are descriptive flags, not validated predictive specificity | `python dataset/scripts/validate_phases_5_6_followup.py` (Phase 5) |
+| 6.6–6.9 | Event-aware labels and global chronological split | Reviewed: 65,631 positive readings, common cutoffs 2026-06-01/2026-09-01 UTC, 24-operating-hour embargo; 169/30/34 failure episodes in train/validation/test; audit reported 0 positives tied to preventive stops, 0 negatives with insufficient segment exposure, 0 out-of-segment assignments. No predictive benchmark yet | `python dataset/scripts/validate_phases_5_6_followup.py` (Phase 6) |
+
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
 ## Data quality and integrity — PASSED
@@ -60,7 +63,9 @@ All eight checks (1.1–1.8) passed on the locally generated dataset using seed 
 - Descriptive statistics and distributions: 2.1–2.10 reviewed. Histogram visualization passed after y-axis correction; extreme tails and predictive adequacy remain for later temporal and ML-readiness validations. Final task review remains open.
 - Sensor correlations and dependencies: 3.1–3.11 reviewed, including the three model-decile SVG charts. Exploratory correlation/dependency validation is complete; causal, nonlinear, and failure-predictive claims are not established. Task review and final project approval remain separate.
 - Failure and maintenance patterns: exploratory checks reviewed (4.1–4.7); rates and maintenance intervals are broadly consistent with targets, with two individual annual rates slightly above the range.
-- Temporal degradation and maintenance recovery: initial checks reviewed (5.1–5.3); confirm threshold specificity, per-model effects and intervention-aware baselines before final approval.
-- Machine learning readiness: preliminary class balance and sensor separation examined; **NO-GO for final ML benchmark until the diagnostic target-labeling and split limitations are addressed**.
+- Temporal degradation and maintenance recovery: 5.1–5.6 reviewed; exploratory precursor/recovery checks completed. Control-window alerts are descriptive and do not establish production false-alarm rates.
+- Machine learning readiness: 6.1–6.9 reviewed, with event-aware labels and a common chronological split passing initial audits. A fixed-threshold prediction benchmark is still pending; final model readiness and an untouched holdout evaluation remain unapproved.
+
+Next evaluation script (not yet executed): `python dataset/scripts/validate_ml_rule_baseline.py`. It computes an hourly, event-aware fixed-threshold binary alert baseline; these previously inspected thresholds do not constitute an untouched holdout test.
 
 To reproduce the initial reports for all three groups in one run: `python dataset/scripts/validate_phases_4_5_6.py`. It prints separate Phase 4, 5, and 6 sections and does not certify their results automatically. Completed checks will be added to the table above only after local execution and review. The dataset has **not yet been fully validated or approved for ML experiments**.
