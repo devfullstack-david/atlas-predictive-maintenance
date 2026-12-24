@@ -72,9 +72,9 @@ def read_telemetry():
     return machines
 
 
-def bounds(hours, start, end, reference, earliest):
-    return bisect_left(hours, reference - end, earliest, start), bisect_left(
-        hours, reference - start, earliest, start)
+def bounds(hours, start, end, reference, anchor, earliest):
+    return bisect_left(hours, anchor - end, earliest, reference), bisect_left(
+        hours, anchor - start, earliest, reference)
 
 
 def deviation(data, index, earliest):
