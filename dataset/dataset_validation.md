@@ -73,7 +73,7 @@ Telemetry: 1003364; events: 628; failures: 233; categories: {'TOOL_FAILURE': 75,
 
 **Result:** Both observed headers exactly match the dataset specification, including the `maintenance_type` event field. This check validates header names and ordering only; it does **not** validate row counts, row widths, field types, nulls, or the contents of the CSV files.
 
-### 1.2 CSV row counts and field widths — IN PROGRESS
+### 1.2 CSV row counts and field widths — PASSED
 
 **Date:** 2026-12-23
 
@@ -86,13 +86,15 @@ Telemetry: 1003364; events: 628; failures: 233; categories: {'TOOL_FAILURE': 75,
 
 **Evidence:** David supplied the terminal output of the CSV row-count command. Both counts match the previously reported generator totals exactly.
 
-**Limitation:** This establishes row-count agreement only. A CSV row can contain an incorrect number of fields and still be counted. The field-width check (8 values per telemetry row and 7 per event row) has **not** been performed yet; validation 1.2 remains in progress.
+**Field-width verification:** A second local scan using `csv.reader` returned `invalid rows: 0` for both files (expected widths: 8 for telemetry, 7 for events). Therefore the observed files have the expected number of records and every data row has the required number of fields. This does not yet establish field-type correctness or absence of missing values.
+
+**Result:** Validation 1.2 passed. Evidence: terminal output provided by David from the local dataset.
 
 ### Remaining integrity checks — NOT STARTED
 
 | Check | Acceptance criterion | Status |
 |---|---|---|
-| 1.2 Row counts and row widths | Independently count data rows; every record has the expected number of columns | In progress — row counts passed; row widths pending |
+| 1.2 Row counts and row widths | Independently count data rows; every record has the expected number of columns | Passed |
 | 1.3 Data types and required values | Parse numeric fields and timestamps; required values are present and valid | Not started |
 | 1.4 Missing values | Missingness respects conditional event-field rules; no unexpected blanks | Not started |
 | 1.5 Unique identifiers and duplicate readings | Unique `event_id` and unique (`serial_number`, `timestamp`) telemetry keys | Not started |
@@ -129,4 +131,4 @@ Planned: assess class imbalance, independent failure episodes, target definition
 
 ## Next action
 
-Run **1.2 Row counts and row widths** against both local CSV files, compare the independently counted rows with the generator totals, and document the result here.
+Run **1.3 Data types and required values**, validating numeric and timestamp parsing against the local CSVs.
