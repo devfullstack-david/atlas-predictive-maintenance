@@ -54,6 +54,8 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 
 | 6.10–6.13 | Hourly fixed-threshold alert baseline | Reviewed: test TP 332, FP 984, FN 385, TN 8,568; precision 25.23%, recall 46.30%, false-positive rate 10.30%. At least one timely alert for 30/34 test failure episodes. Thresholds were already explored on the same seed; not an untouched holdout or trained ML model | `python dataset/scripts/validate_ml_rule_baseline.py` |
 
+| 6.14 | Episode-level alert burden and first-alert lead time | Reviewed: test detected 30/34 failure episodes (30/33 with eligible checks), first timely alert lead mean 16.11 and median 17.67 operating hours; 984 false-alert checks collapsed into 263 occurrences with 24-operating-hour cooldown, or 27.53 per 1,000 negative sampled operating hours. Exploratory previously examined thresholds; not untouched holdout | `python dataset/scripts/validate_ml_alert_episodes.py` |
+
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
 ## Data quality and integrity — PASSED
@@ -66,8 +68,8 @@ All eight checks (1.1–1.8) passed on the locally generated dataset using seed 
 - Sensor correlations and dependencies: 3.1–3.11 reviewed, including the three model-decile SVG charts. Exploratory correlation/dependency validation is complete; causal, nonlinear, and failure-predictive claims are not established. Task review and final project approval remain separate.
 - Failure and maintenance patterns: exploratory checks reviewed (4.1–4.7); rates and maintenance intervals are broadly consistent with targets, with two individual annual rates slightly above the range.
 - Temporal degradation and maintenance recovery: 5.1–5.6 reviewed; exploratory precursor/recovery checks completed. Control-window alerts are descriptive and do not establish production false-alarm rates.
-- Machine learning readiness: 6.1–6.13 reviewed. Fixed-rule benchmark test precision 25.23%, recall 46.30%, FPR 10.30%, with 30/34 failure episodes receiving at least one alert. Episode-level false-alert frequency/lead time and true holdout/ML experiments remain pending.
+- Machine learning readiness: 6.1–6.14 reviewed. Fixed-rule test precision 25.23%, recall 46.30%, FPR 10.30%; 30/34 failure episodes detected, mean first-alert lead 16.11 operating hours, but 27.53 cooldown-collapsed false alert occurrences per 1,000 negative sampled operating hours. Final ML benchmark protocol, leakage audits and independent experiment evaluation remain pending.
 
-Next evaluation script (not yet executed): `python dataset/scripts/validate_ml_alert_episodes.py`. It computes episode-level alert coverage, 24-operating-hour-cooldown false alarm occurrences per sampled operating hours, and first timely alert lead time. The thresholds were already inspected on the synthetic dataset; this is not an untouched holdout.
+The fixed-threshold sequence (6.10–6.14) is complete as an exploratory baseline, not a trained ML model or untouched holdout result. Next: define and audit leak-safe model training/evaluation protocol, train only on past data and compare precision, recall and episode-level alarm burden on held-out periods/seeds.
 
 To reproduce the initial reports for all three groups in one run: `python dataset/scripts/validate_phases_4_5_6.py`. It prints separate Phase 4, 5, and 6 sections and does not certify their results automatically. Completed checks will be added to the table above only after local execution and review. The dataset has **not yet been fully validated or approved for ML experiments**.
