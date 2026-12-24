@@ -42,7 +42,7 @@ These ranges are simulation parameters, not certified equipment limits. Normal o
 Failure categories: SPINDLE_FAILURE, TOOL_FAILURE, COOLING_SYSTEM_FAILURE, MOTOR_AXIS_FAILURE, LUBRICATION_FAILURE, OPERATOR_SETUP_ERROR. Operator setup errors may have no detectable sensor precursor.
 
 ## Integration and validation
-Join by serial number and time. Use only information available before the prediction cutoff for model features. Validate unique telemetry keys (serial_number, timestamp), unique event IDs, matching serial numbers, consistent model mapping, valid timestamps and event end >= start, permitted categories and measurement ranges. Statistical validation and cleaning implementation remain pending. The CSVs currently contain headers only.
+Join by serial number and time. Use only information available before the prediction cutoff for model features. Validate unique telemetry keys (serial_number, timestamp), unique event IDs, matching serial numbers, consistent model mapping, valid timestamps and event end >= start, permitted categories and measurement ranges. Statistical validation and cleaning implementation remain pending. Generated CSV files are local outputs and are excluded from Git; header-only templates are retained as `.csv.example` files.
 
 ## Approved simulation design
 
@@ -56,4 +56,4 @@ Join by serial number and time. Use only information available before the predic
 
 ## Implementation status
 
-The generator is intended to be a single self-explanatory Python file without comments or external dependencies. Both CSV templates remain header-only; generated data is not committed or stored in the project Space. The prototype has been reviewed for readability. Uppercase event labels, preventive intervention in active degradation, and template alignment still require implementation verification. Statistical analysis is scheduled for 2026-12-23; the dataset is not yet statistically validated.
+The generator is a single self-explanatory Python file without comments or external dependencies. Run `python dataset/generate_dataset.py --seed 42` from the repository root. It creates or overwrites `dataset/machine_telemetry.csv` and `dataset/machine_events.csv` locally. These outputs are ignored by `.gitignore`; repository templates are `dataset/machine_telemetry.csv.example` and `dataset/machine_events.csv.example`. A local execution using seed 42 reported 1,003,364 telemetry records, 628 events, and 233 failures. Statistical validation is ongoing; the dataset is not yet approved for ML experiments.
