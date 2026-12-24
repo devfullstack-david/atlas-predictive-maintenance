@@ -14,22 +14,23 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 |---|---|---|---|
 | 1.1 | CSV headers and column order | Passed: telemetry has 8 fields; events has 7, matching the specification | Inspect each CSV's first row with `csv.reader` and compare with [dataset.md](dataset.md) |
 | 1.2 | Data row counts and column widths | Passed: 1,003,364 telemetry rows and 628 event rows; zero rows with an incorrect number of columns | Count rows using `csv.reader` (excluding header) and check `len(row) == 8` for telemetry and `len(row) == 7` for events |
+| 1.3 | Numeric and timestamp types | Passed: 0 invalid typed values in 1,003,364 telemetry rows and 628 event rows | `python dataset/scripts/validate_data_types.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
-## Next check — 1.3 Data types
+## Next check — 1.4 Missing values
 
 Run:
 
 ```bash
-python dataset/scripts/validate_data_types.py
+python dataset/scripts/validate_missing_values.py
 ```
 
-The script reads both CSV files without modifying them, verifies numeric and timestamp parsing (including timestamp timezones), and reports invalid values by field. **Status: not yet run/reviewed on the user's files.** Conditional missing-value rules will be checked separately.
+This script verifies required telemetry and event fields and conditional empty fields: failures require `failure_type` and an empty `maintenance_type`; maintenance events require `maintenance_type` and an empty `failure_type`. **Status: pending local execution.**
 
 ## Remaining validation groups
 
-- Data quality and integrity: data types, missing values, duplicate keys, allowed ranges, temporal consistency, and cross-file relationships.
+- Data quality and integrity: missing values, duplicate keys, allowed ranges, temporal consistency, and cross-file relationships.
 - Descriptive statistics and distributions.
 - Sensor correlations and dependencies.
 - Failure and maintenance patterns.
