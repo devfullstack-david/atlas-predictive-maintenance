@@ -34,6 +34,7 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 3.2 | Per-model Pearson and Spearman correlations | Reviewed: all three models show positive, broadly stable sensor associations; highest between-model Pearson spread is 0.0638 for vibration–temperature; no near-perfect correlations | `python dataset/scripts/validate_correlations_by_model.py` |
 | 3.3 | Per-machine Pearson and Spearman correlations | Reviewed: all 10 machines have positive pairwise associations; vibration–temperature Pearson ranges 0.4754–0.7051 while its Spearman ranges 0.3011–0.3975 | `python dataset/scripts/validate_correlations_by_machine.py` |
 | 3.4 | Operating hours versus sensors by machine | Reviewed: Pearson correlations near zero for all four sensors across the 10 machines (absolute value at most 0.0777), with no substantial global linear trend | `python dataset/scripts/validate_operating_hours_correlations.py` |
+| 3.5 | Lag-1 sensor autocorrelation by machine | Reviewed: across 10 machines, 5-minute Pearson autocorrelation ranges: vibration 0.8099–0.8919, temperature 0.6284–0.8023, motor load 0.3534–0.4091, coolant pressure 0.1845–0.3333; nonconsecutive gaps excluded | `python dataset/scripts/validate_sensor_autocorrelation.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
@@ -44,7 +45,7 @@ All eight checks (1.1–1.8) passed on the locally generated dataset using seed 
 ## Remaining validation groups
 
 - Descriptive statistics and distributions: 2.1–2.10 reviewed. Histogram visualization passed after y-axis correction; extreme tails and predictive adequacy remain for later temporal and ML-readiness validations. Final task review remains open.
-- Sensor correlations and dependencies: 3.1–3.4 reviewed; next check five-minute lag-1 autocorrelation by machine using `python dataset/scripts/validate_sensor_autocorrelation.py`; further lag and nonlinear effects remain pending.
+- Sensor correlations and dependencies: 3.1–3.5 reviewed; next check 5/15/30/60-minute autocorrelation within uninterrupted sessions using `python dataset/scripts/validate_sensor_multilag_autocorrelation.py`; nonlinear effects remain pending.
 - Failure and maintenance patterns.
 - Temporal degradation and maintenance recovery.
 - Machine learning readiness.
