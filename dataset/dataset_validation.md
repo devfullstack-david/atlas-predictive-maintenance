@@ -1,4 +1,4 @@
-# Atlas Steelworks — Dataset Validation
+# Atlas Steelworks — Dataset Validation (v1.0 Release Candidate)
 
 This document records completed validations and provides reproducible commands for users of the dataset. See [dataset.md](dataset.md) for field definitions and simulation assumptions. Run commands from the repository root after generating the local CSV files:
 
@@ -62,14 +62,22 @@ Results above were verified using locally generated files with seed `42` and ter
 
 All eight checks (1.1–1.8) passed on the locally generated dataset using seed `42`. This confirms the checks listed above, not statistical representativeness or ML suitability.
 
-## Remaining validation groups
+## Dataset v1.0 validation decision
 
-- Descriptive statistics and distributions: 2.1–2.10 reviewed. Histogram visualization passed after y-axis correction; extreme tails and predictive adequacy remain for later temporal and ML-readiness validations. Final task review remains open.
-- Sensor correlations and dependencies: 3.1–3.11 reviewed, including the three model-decile SVG charts. Exploratory correlation/dependency validation is complete; causal, nonlinear, and failure-predictive claims are not established. Task review and final project approval remain separate.
-- Failure and maintenance patterns: exploratory checks reviewed (4.1–4.7); rates and maintenance intervals are broadly consistent with targets, with two individual annual rates slightly above the range.
-- Temporal degradation and maintenance recovery: 5.1–5.6 reviewed; exploratory precursor/recovery checks completed. Control-window alerts are descriptive and do not establish production false-alarm rates.
-- Machine learning readiness: 6.1–6.14 reviewed. Fixed-rule test precision 25.23%, recall 46.30%, FPR 10.30%; 30/34 failure episodes detected, mean first-alert lead 16.11 operating hours, but 27.53 cooldown-collapsed false alert occurrences per 1,000 negative sampled operating hours. Final ML benchmark protocol, leakage audits and independent experiment evaluation remain pending.
+The seed-42 dataset's schema, integrity, distributions, simulated failure/maintenance events, and precursor/recovery patterns have been reviewed for release as a **synthetic dataset**. All exploratory checks 1.1–6.14 have been documented.
 
-The fixed-threshold sequence (6.10–6.14) is complete as an exploratory baseline, not a trained ML model or untouched holdout result. Next: define and audit leak-safe model training/evaluation protocol, train only on past data and compare precision, recall and episode-level alarm burden on held-out periods/seeds.
+**Release status: candidate, pending the exact seed-42 regeneration audit.** Run `python dataset/scripts/validate_dataset_release.py` and compare its SHA-256 output before publishing a final version or Git tag. See [RELEASE_v1.0.md](RELEASE_v1.0.md) for acceptance scope and limitations.
 
-To reproduce the initial reports for all three groups in one run: `python dataset/scripts/validate_phases_4_5_6.py`. It prints separate Phase 4, 5, and 6 sections and does not certify their results automatically. Completed checks will be added to the table above only after local execution and review. The dataset has **not yet been fully validated or approved for ML experiments**.
+Model training, classification/regression metrics, feature engineering, production alert calibration, and independent ML evaluation are **not** conditions for accepting the synthetic CSV dataset v1.0. Users implementing ML must separately address label censoring, historical-only features, temporal/episode splits, class imbalance and independent tests. The exploratory threshold rule's false-alarm rate must not be interpreted as a failure of dataset schema or simulation consistency.
+
+The simulated dataset is not real industrial sensor data and has not been validated against physical CNC machinery.
+
+## Reproduction
+
+- `python dataset/generate_dataset.py --seed 42` overwrites the two ignored local CSVs with freshly simulated seed-42 files.
+- `python dataset/scripts/validate_phases_4_5_6.py` reproduces the initial combined descriptive reports.
+- `python dataset/scripts/validate_phases_5_6_followup.py` reproduces event-aware labeling and per-model diagnostics.
+- `python dataset/scripts/validate_ml_rule_baseline.py` and `python dataset/scripts/validate_ml_alert_episodes.py` reproduce optional exploratory rule results.
+- `python dataset/scripts/validate_dataset_release.py` is the final reproducibility check; it regenerates files in a temporary directory without changing the existing local CSVs.
+
+Only the release audit remains pending for final v1.0 approval.
