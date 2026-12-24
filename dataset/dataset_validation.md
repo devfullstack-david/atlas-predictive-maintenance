@@ -21,6 +21,7 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 1.7 | Temporal consistency | Passed: 0 temporal violations in 1,003,364 telemetry and 628 event records | `python dataset/scripts/validate_temporal.py` |
 | 1.8 | Cross-file consistency | Passed: 10 machines, 233 failures, 233 corrective maintenance records, 0 violations | `python dataset/scripts/validate_cross_file.py` |
 | 2.1 | Basic sensor descriptive statistics | Reviewed: all four means within normal operating ranges; minima and maxima within specifications; investigate 120% motor load and 0 bar pressure | `python dataset/scripts/describe_sensors.py` |
+| 2.2 | Sensor percentiles and bounds | Reviewed: P1/P5/P25/P50/P75/P95/P99 computed for all four sensors; 3 readings at motor load 120% and 44 readings at coolant pressure 0 bar require follow-up | `python dataset/scripts/describe_sensor_percentiles.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
@@ -30,7 +31,7 @@ All eight checks (1.1–1.8) passed on the locally generated dataset using seed 
 
 ## Remaining validation groups
 
-- Descriptive statistics and distributions: 2.1 reviewed; percentiles, distribution shape, outliers, and comparisons by machine/model pending.
+- Descriptive statistics and distributions: 2.1–2.2 reviewed; boundary observations, distribution shape, outliers, and machine/model comparisons pending.
 - Sensor correlations and dependencies.
 - Failure and maintenance patterns.
 - Temporal degradation and maintenance recovery.
