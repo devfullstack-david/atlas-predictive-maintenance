@@ -24,6 +24,7 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 2.2 | Sensor percentiles and bounds | Reviewed: P1/P5/P25/P50/P75/P95/P99 computed for all four sensors; 3 readings at motor load 120% and 44 readings at coolant pressure 0 bar require follow-up | `python dataset/scripts/describe_sensor_percentiles.py` |
 | 2.3 | Sensor boundary occurrence review | Reviewed: 44 zero-pressure readings across 3 machines and 3 maximum-load readings across 2 machines | `python dataset/scripts/inspect_sensor_boundaries.py` |
 | 2.4 | Zero-pressure association with cooling failures | Reviewed: all 44 zero-pressure readings precede a cooling-system failure within 24 operating hours; episode coverage and predictive usefulness remain unverified | `python dataset/scripts/inspect_pressure_failure_links.py` |
+| 2.5 | Model and machine sensor statistics | Reviewed: all 10 machines across 3 models; sensor means are similar across models, with machine-level differences in variability | `python dataset/scripts/describe_sensors_by_machine.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
@@ -33,7 +34,7 @@ All eight checks (1.1–1.8) passed on the locally generated dataset using seed 
 
 ## Remaining validation groups
 
-- Descriptive statistics and distributions: 2.1–2.4 reviewed; distribution shape, outliers, per-failure precursor coverage, and machine/model comparisons pending. Next: `python dataset/scripts/describe_sensors_by_machine.py`.
+- Descriptive statistics and distributions: 2.1–2.5 reviewed; distribution shape, outliers, and per-failure precursor coverage pending. Next: `python dataset/scripts/describe_sensor_outliers.py`.
 - Sensor correlations and dependencies.
 - Failure and maintenance patterns.
 - Temporal degradation and maintenance recovery.
