@@ -25,7 +25,7 @@ One reading per machine every five minutes during operation. Single Brazilian pl
 
 Initial operating hours: new machines 0–5,000; intermediate >5,000–15,000; older >15,000–30,000. The counter may exceed 30,000. Two eight-hour shifts Monday–Friday, up to 16 operating hours per day, excluding downtime and idle periods.
 
-These ranges are simulation parameters, not certified equipment limits. Normal operating measurements should predominate. Motor load, temperature and vibration may correlate; overloads are uncommon and temporary. Coolant pressure may be zero when off. Failure signatures vary by model and machine; not every failure has a detectable precursor. No telemetry or operating-hour increments during downtime. Statistical validation remains pending.
+These ranges are simulation parameters, not certified equipment limits. Normal operating measurements should predominate. Motor load, temperature and vibration may correlate; overloads are uncommon and temporary. Coolant pressure may be zero when off. Failure signatures vary by model and machine; not every failure has a detectable precursor. No telemetry or operating-hour increments during downtime. Exploratory dataset validation has been completed for the seed-42 simulation; see [dataset_validation.md](dataset_validation.md). The ranges and failure signatures are simulated assumptions, not certified physical limits.
 
 ## Machine events (machine_events.csv)
 
@@ -42,7 +42,7 @@ These ranges are simulation parameters, not certified equipment limits. Normal o
 Failure categories: SPINDLE_FAILURE, TOOL_FAILURE, COOLING_SYSTEM_FAILURE, MOTOR_AXIS_FAILURE, LUBRICATION_FAILURE, OPERATOR_SETUP_ERROR. Operator setup errors may have no detectable sensor precursor.
 
 ## Integration and validation
-Join by serial number and time. Use only information available before the prediction cutoff for model features. Validate unique telemetry keys (serial_number, timestamp), unique event IDs, matching serial numbers, consistent model mapping, valid timestamps and event end >= start, permitted categories and measurement ranges. Statistical validation and cleaning implementation remain pending. Generated CSV files are local outputs and are excluded from Git; header-only templates are retained as `.csv.example` files.
+Join by serial number and time. Use only information available before the prediction cutoff for model features. Validate unique telemetry keys (serial_number, timestamp), unique event IDs, matching serial numbers, consistent model mapping, valid timestamps and event end >= start, permitted categories and measurement ranges. Synthetic data integrity and descriptive validations are documented in [dataset_validation.md](dataset_validation.md). ML-specific feature selection, labeling, leakage controls and cleaning choices are downstream responsibilities. Generated CSV files are local outputs and are excluded from Git; header-only templates are retained as `.csv.example` files.
 
 ## Approved simulation design
 
@@ -56,4 +56,4 @@ Join by serial number and time. Use only information available before the predic
 
 ## Implementation status
 
-The generator is a single self-explanatory Python file without comments or external dependencies. Run `python dataset/generate_dataset.py --seed 42` from the repository root. It creates or overwrites `dataset/machine_telemetry.csv` and `dataset/machine_events.csv` locally. These outputs are ignored by `.gitignore`; repository templates are `dataset/machine_telemetry.csv.example` and `dataset/machine_events.csv.example`. A local execution using seed 42 reported 1,003,364 telemetry records, 628 events, and 233 failures. Statistical validation is ongoing; the dataset is not yet approved for ML experiments.
+The generator is a single self-explanatory Python file without comments or external dependencies. Run `python dataset/generate_dataset.py --seed 42` from the repository root. It creates or overwrites `dataset/machine_telemetry.csv` and `dataset/machine_events.csv` locally. These outputs are ignored by `.gitignore`; repository templates are `dataset/machine_telemetry.csv.example` and `dataset/machine_events.csv.example`. A local execution using seed 42 reported 1,003,364 telemetry records, 628 events, and 233 failures. The seed-42 dataset has passed schema and integrity checks, and exploratory distribution, temporal and event consistency reviews have been completed. A final byte-for-byte regeneration audit remains pending before labeling the dataset as a released v1.0. See [RELEASE_v1.0.md](RELEASE_v1.0.md) for the release gate and known limitations. Model training and predictive performance are outside the dataset release criteria.
