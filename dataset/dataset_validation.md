@@ -15,22 +15,23 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 1.1 | CSV headers and column order | Passed: telemetry has 8 fields; events has 7, matching the specification | Inspect each CSV's first row with `csv.reader` and compare with [dataset.md](dataset.md) |
 | 1.2 | Data row counts and column widths | Passed: 1,003,364 telemetry rows and 628 event rows; zero rows with an incorrect number of columns | Count rows using `csv.reader` (excluding header) and check `len(row) == 8` for telemetry and `len(row) == 7` for events |
 | 1.3 | Numeric and timestamp types | Passed: 0 invalid typed values in 1,003,364 telemetry rows and 628 event rows | `python dataset/scripts/validate_data_types.py` |
+| 1.4 | Required and conditional missing values | Passed: 0 missing-value rule violations in either CSV | `python dataset/scripts/validate_missing_values.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
-## Next check — 1.4 Missing values
+## Next check — 1.5 Duplicate keys
 
 Run:
 
 ```bash
-python dataset/scripts/validate_missing_values.py
+python dataset/scripts/validate_duplicates.py
 ```
 
-This script verifies required telemetry and event fields and conditional empty fields: failures require `failure_type` and an empty `maintenance_type`; maintenance events require `maintenance_type` and an empty `failure_type`. **Status: pending local execution.**
+Checks for duplicate `(serial_number, timestamp)` telemetry keys and duplicate `event_id` values. **Status: pending local execution.**
 
 ## Remaining validation groups
 
-- Data quality and integrity: missing values, duplicate keys, allowed ranges, temporal consistency, and cross-file relationships.
+- Data quality and integrity: duplicate keys, allowed ranges, temporal consistency, and cross-file relationships.
 - Descriptive statistics and distributions.
 - Sensor correlations and dependencies.
 - Failure and maintenance patterns.
