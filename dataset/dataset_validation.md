@@ -28,6 +28,7 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 2.6 | IQR outlier distribution | Reviewed: outliers are 4.822% vibration, 6.439% temperature, 1.193% motor load, and 0.938% coolant pressure; unusual readings are not automatically errors | `python dataset/scripts/describe_sensor_outliers.py` |
 | 2.7 | Sensor operating-band frequencies | Passed: normal readings predominate (vibration 95.846%, temperature 99.338%, motor load 98.941%, coolant pressure 99.866%); critical readings remain rare | `python dataset/scripts/describe_sensor_bands.py` |
 | 2.8 | Overall sensor distribution shape | Reviewed: skewness/excess kurtosis: vibration 4.580/32.168, temperature 1.442/13.273, motor load 0.251/0.688, coolant pressure -0.125/6.476 | `python dataset/scripts/describe_sensor_distribution.py` |
+| 2.9 | Sensor distribution shapes by model | Reviewed: vibration is strongly right-skewed across all three models; CM-800 HD temperature has the highest model-level skewness (2.207); coolant pressure tail differs by model | `python dataset/scripts/describe_distribution_by_model.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
@@ -37,7 +38,7 @@ All eight checks (1.1–1.8) passed on the locally generated dataset using seed 
 
 ## Remaining validation groups
 
-- Descriptive statistics and distributions: 2.1–2.8 reviewed; model-specific distribution shape, per-failure precursor coverage and final plausibility assessment pending. Next: `python dataset/scripts/describe_distribution_by_model.py`.
+- Descriptive statistics and distributions: 2.1–2.9 reviewed; visual histogram comparison and final plausibility assessment pending. Next: `python dataset/scripts/plot_sensor_histograms.py`.
 - Sensor correlations and dependencies.
 - Failure and maintenance patterns.
 - Temporal degradation and maintenance recovery.
