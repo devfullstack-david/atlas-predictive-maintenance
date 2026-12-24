@@ -43,12 +43,16 @@ def generate(output_dir, seed):
     random_generator = random.Random(seed)
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = [output_dir / 'machine_telemetry.csv', output_dir / 'machine_events.csv']
-    if any(path.exists() for path in paths):
-        raise FileExistsError('Choose an empty output directory; existing CSVs are protected.')
+    for path, fields in zip(paths, (TELEMETRY_FIELDS, EVENT_FIELDS)):
+        if path.exists():
+            with path.open(newline='') as csv_file:
+                reader = csv.reader(csv_file)
+                if next(reader, None) != fields or next(reader, None) is not None:
+                    raise FileExistsError(f'{path} already contains data or has an unexpected header.')
     events = []
     counts = Counter()
     rows = 0
-    with paths[0].open('x', newline='') as csv_file:
+    with paths[0].open('w', newline='') as csv_file:
         writer = csv.writer(csv_file)
         writer.writerow(TELEMETRY_FIELDS)
         for model, code, machine_count, start in [('Atlas CM-400', 'CM400', 4, (2024, 1, 1)), ('Atlas CM-600', 'CM600', 3, (2025, 2, 1)), ('Atlas CM-800 HD', 'CM800HD', 3, (2026, 1, 1))]:
@@ -112,7 +116,7 @@ def generate(output_dir, seed):
                     recovery = max(0, recovery - 1)
                     timestamp += READING_INTERVAL
     events.sort(key=lambda event: (event[3], event[0], event[1]))
-    with paths[1].open('x', newline='') as csv_file:
+    with paths[1].open('w', newline='') as csv_file:
         writer = csv.writer(csv_file)
         writer.writerow(EVENT_FIELDS)
         for event_id, event in enumerate(events, 1):
@@ -122,7 +126,7 @@ def generate(output_dir, seed):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Generate synthetic Atlas Steelworks data')
-    parser.add_argument('--output-dir', type=Path, default=Path('generated'))
+    parser.add_argument('--output-dir', type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument('--seed', type=int, default=42)
     arguments = parser.parse_args()
     generate(arguments.output_dir, arguments.seed)
