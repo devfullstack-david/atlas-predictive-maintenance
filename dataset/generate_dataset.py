@@ -43,12 +43,6 @@ def generate(output_dir, seed):
     random_generator = random.Random(seed)
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = [output_dir / 'machine_telemetry.csv', output_dir / 'machine_events.csv']
-    for path, fields in zip(paths, (TELEMETRY_FIELDS, EVENT_FIELDS)):
-        if path.exists():
-            with path.open(newline='') as csv_file:
-                reader = csv.reader(csv_file)
-                if next(reader, None) != fields or next(reader, None) is not None:
-                    raise FileExistsError(f'{path} already contains data or has an unexpected header.')
     events = []
     counts = Counter()
     rows = 0
