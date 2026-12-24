@@ -17,22 +17,23 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 1.3 | Numeric and timestamp types | Passed: 0 invalid typed values in 1,003,364 telemetry rows and 628 event rows | `python dataset/scripts/validate_data_types.py` |
 | 1.4 | Required and conditional missing values | Passed: 0 missing-value rule violations in either CSV | `python dataset/scripts/validate_missing_values.py` |
 | 1.5 | Duplicate telemetry keys and event IDs | Passed: 0 duplicate keys in either CSV | `python dataset/scripts/validate_duplicates.py` |
+| 1.6 | Allowed values and ranges | Passed: 0 invalid values in 1,003,364 telemetry and 628 event records | `python dataset/scripts/validate_ranges.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
-## Next check — 1.6 Allowed values and ranges
+## Next check — 1.7 Temporal consistency
 
 Run:
 
 ```bash
-python dataset/scripts/validate_ranges.py
+python dataset/scripts/validate_temporal.py
 ```
 
-Checks sensor limits, nonnegative operating hours, serial numbers, model mappings, event categories, and maintenance types against [dataset.md](dataset.md). **Status: pending local execution.**
+Checks the simulation period, São Paulo UTC−03:00 offsets, weekday operating shifts, five-minute timestamp alignment, chronological telemetry order, operating-hour increments, and event start/end intervals. **Status: pending local execution.**
 
 ## Remaining validation groups
 
-- Data quality and integrity: allowed ranges, temporal consistency, and cross-file relationships.
+- Data quality and integrity: temporal consistency and cross-file relationships.
 - Descriptive statistics and distributions.
 - Sensor correlations and dependencies.
 - Failure and maintenance patterns.
