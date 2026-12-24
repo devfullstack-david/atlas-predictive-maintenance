@@ -40,6 +40,7 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 3.8 | Forward versus reverse lagged correlations | Reviewed: strongest directional difference at 60m for vibration→temperature versus temperature→vibration (+0.0874); motor load→temperature +0.0318 at 60m; no causal conclusion | `python dataset/scripts/validate_lag_directionality.py` |
 | 3.9 | Nonlinear sensor associations by source decile | Reviewed: temperature mean increases across vibration, motor-load, and coolant-pressure deciles; first-to-last temperature means are 42.998→49.115 °C, 41.784→48.776 °C, and 43.916→45.177 °C, respectively. Stronger top-decile rise alone does not establish nonlinearity | `python dataset/scripts/validate_nonlinear_sensor_associations.py` |
 | 3.10 | Source decile associations by machine model | Reviewed: all models show rising mean temperature across shared sensor deciles; in the top vibration decile, temperature is 48.566 °C (CM-400), 49.660 °C (CM-600), 49.945 °C (CM-800 HD). Unequal decile widths prevent concluding nonlinearity from these means alone | `python dataset/scripts/validate_nonlinear_associations_by_model.py` |
+| 3.11 | Decile-association visualization across models | Passed visual review of three local SVG charts: model trends largely overlap for early/middle deciles, with clearer top-decile separation for vibration/load; minor axis-caption overlap does not affect interpretation | `python dataset/scripts/plot_sensor_deciles_by_model.py` (three local SVG charts in `dataset/validation_charts/`) |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
@@ -50,9 +51,9 @@ All eight checks (1.1–1.8) passed on the locally generated dataset using seed 
 ## Remaining validation groups
 
 - Descriptive statistics and distributions: 2.1–2.10 reviewed. Histogram visualization passed after y-axis correction; extreme tails and predictive adequacy remain for later temporal and ML-readiness validations. Final task review remains open.
-- Sensor correlations and dependencies: 3.1–3.10 reviewed; next review three locally generated SVG charts from `python dataset/scripts/plot_sensor_deciles_by_model.py` to support the model-decile comparison. Chart visual review and final group approval remain pending.
-- Failure and maintenance patterns.
-- Temporal degradation and maintenance recovery.
-- Machine learning readiness.
+- Sensor correlations and dependencies: 3.1–3.11 reviewed, including the three model-decile SVG charts. Exploratory correlation/dependency validation is complete; causal, nonlinear, and failure-predictive claims are not established. Task review and final project approval remain separate.
+- Failure and maintenance patterns: combined reporting script prepared, pending local run and result review.
+- Temporal degradation and maintenance recovery: combined reporting script prepared, pending local run and result review.
+- Machine learning readiness: combined reporting script prepared, pending local run and go/no-go interpretation.
 
-Each completed check will be added to the table above with its result and reproduction command. The dataset has **not yet been fully validated or approved for ML experiments**.
+To reproduce all three pending groups in one run: `python dataset/scripts/validate_phases_4_5_6.py`. It prints separate Phase 4, 5, and 6 sections and does not certify their results automatically. Completed checks will be added to the table above only after local execution and review. The dataset has **not yet been fully validated or approved for ML experiments**.
