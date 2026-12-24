@@ -18,22 +18,23 @@ The generated CSV files are ignored by Git. Validation scripts are organized by 
 | 1.4 | Required and conditional missing values | Passed: 0 missing-value rule violations in either CSV | `python dataset/scripts/validate_missing_values.py` |
 | 1.5 | Duplicate telemetry keys and event IDs | Passed: 0 duplicate keys in either CSV | `python dataset/scripts/validate_duplicates.py` |
 | 1.6 | Allowed values and ranges | Passed: 0 invalid values in 1,003,364 telemetry and 628 event records | `python dataset/scripts/validate_ranges.py` |
+| 1.7 | Temporal consistency | Passed: 0 temporal violations in 1,003,364 telemetry and 628 event records | `python dataset/scripts/validate_temporal.py` |
 
 Results above were verified using locally generated files with seed `42` and terminal output supplied by the project owner. Other seeds may produce different row counts.
 
-## Next check — 1.7 Temporal consistency
+## Next check — 1.8 Cross-file consistency
 
 Run:
 
 ```bash
-python dataset/scripts/validate_temporal.py
+python dataset/scripts/validate_cross_file.py
 ```
 
-Checks the simulation period, São Paulo UTC−03:00 offsets, weekday operating shifts, five-minute timestamp alignment, chronological telemetry order, operating-hour increments, and event start/end intervals. **Status: pending local execution.**
+Checks that machines in the event file also appear in telemetry, no telemetry occurs during failure or maintenance intervals, and each failure has one matching corrective maintenance record. **Status: pending local execution.**
 
 ## Remaining validation groups
 
-- Data quality and integrity: temporal consistency and cross-file relationships.
+- Data quality and integrity: cross-file relationships.
 - Descriptive statistics and distributions.
 - Sensor correlations and dependencies.
 - Failure and maintenance patterns.
