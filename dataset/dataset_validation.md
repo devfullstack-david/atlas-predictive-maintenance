@@ -1,7 +1,5 @@
 # Atlas Steelworks — Dataset Validation
 
-Run commands from the repository root using the locally generated seed-42 CSVs. Every command below has the form `python dataset/scripts/<script>`. The listed results refer to the synthetic v1.0 reference dataset; exploratory statistics may vary with other seeds.
-
 | Test | How to test | Expected result | Description |
 |---|---|---|---|
 | 1.1–1.2 CSV schema and size | `python dataset/scripts/validate_dataset_release.py` | 8 telemetry columns; 7 event columns; 1,003,364 telemetry rows and 628 events | Checks column names, row widths and reference dataset size. |
