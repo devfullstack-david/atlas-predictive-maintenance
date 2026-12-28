@@ -17,6 +17,20 @@ Atlas Steelworks is a fictional small metalworking company specializing in CNC m
 
 Each machine will have a unique serial number and a model identifier. All model names and characteristics are fictional.
 
+### Atlas CM-400
+
+![Fictional Atlas CM-400 machine, key components, and sensor locations](assets/machines/atlas-cm-400-sensor-layout.png)
+
+### Atlas CM-600
+
+![Fictional Atlas CM-600 machine, key components, and sensor locations](assets/machines/atlas-cm-600-sensor-layout.png)
+
+### Atlas CM-800 HD
+
+![Fictional Atlas CM-800 HD machine, key components, and sensor locations](assets/machines/atlas-cm-800-hd-sensor-layout.png)
+
+*The three machine illustrations are conceptual and show example component and sensor placement rather than actual engineering drawings.*
+
 ## Failure categories
 
 - Spindle failures
