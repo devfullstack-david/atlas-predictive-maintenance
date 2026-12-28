@@ -71,3 +71,22 @@ The generator is a single self-explanatory Python file without comments or exter
 **Known limitations:** The records are simulated, not actual industrial measurements or certified operating limits. Some sensor distributions share generator behavior across models; failure categories are imbalanced, not every failure includes a detectable precursor, and two CM-400 machines slightly exceed the intended annual failure-rate range. Rare zero-bar coolant-pressure and 120% motor-load readings are intentional simulated extremes. Failure and matching corrective maintenance rows can refer to the same downtime interval.
 
 **Intended use:** The data can support classification, regression, time-series forecasting, and failure recurrence or survival analysis. Feature engineering, label design, leakage-safe evaluation, model quality and real-world applicability are responsibilities of downstream ML implementations and are not conditions for releasing the synthetic dataset. Generated CSV files are excluded from Git, so users reproduce them locally.
+
+## Example machine learning problems
+
+The following are potential downstream ML tasks supported by the synthetic telemetry and event history. They are examples for experimentation, **not** trained models, verified predictive capabilities, or requirements for the dataset v1.0 release.
+
+| # | Problem | ML approach | Estimated difficulty |
+| ---: | --- | --- | --- |
+| 1 | Predict whether a machine will fail within a defined future operating-hour window | Binary classification | Medium |
+| 2 | Predict the category of the next machine failure | Multiclass classification | High |
+| 3 | Classify operational condition as normal, warning, or critical using explicitly derived labels | Multiclass classification | Low |
+| 4 | Estimate remaining operating hours until the next failure | Regression | High |
+| 5 | Estimate the duration of corrective maintenance downtime | Regression | Medium |
+| 6 | Discover recurring operating patterns from sensor readings and rolling-window features | Clustering | Medium |
+| 7 | Group similar degradation trajectories preceding failures | Clustering | High |
+| 8 | Detect anomalous sensor readings and operating patterns | Anomaly detection | Medium |
+| 9 | Forecast future sensor values and degradation trends | Time-series forecasting | High |
+| 10 | Estimate time-to-failure risk and failure recurrence across machines | Survival / recurrent-event analysis | High |
+
+**Implementation considerations:** Supervised targets, prediction horizons, and sensor-window features must be constructed from the telemetry and event files. Use only information available at each prediction timestamp and account for downtime, shift gaps, preventive maintenance, incomplete observation windows, and censored outcomes where appropriate. Machine condition labels derived directly from sensor thresholds primarily test reproduction of those rules, rather than independent predictive ability. The simulated event categories are imbalanced, and not every failure includes a progressive precursor. These examples do not establish model accuracy or generalization to real industrial equipment.
