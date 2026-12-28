@@ -1,5 +1,7 @@
 # Atlas Steelworks
 
+![Atlas Steelworks logo](assets/atlas-steelworks-logo.png)
+
 ## Company overview
 
 Atlas Steelworks is a fictional small metalworking company specializing in CNC machining. It manufactures machined metal components. Specific product lines have not yet been defined. The company operates ten CNC machining centers.
