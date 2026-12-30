@@ -10,7 +10,7 @@ The 15 consolidated dataset validation groups below are the approved scope for t
 | 04 | Temporal integrity | Critical | Migrated to Google Colab | Valid dates, shifts, five-minute alignment and operating-hours progression. |
 | 05 | Telemetry, event and maintenance consistency | Critical | Migrated to Google Colab | Matching machine references and corrective events; no telemetry during downtime. |
 | 06 | Descriptive statistics and sensor distributions | Critical | Migrated to Google Colab | Review summary statistics, percentiles, model/machine distributions, IQR tails, operating bands and histograms. |
-| 07 | Sensor correlations | Critical | `validate_correlations.py`, `validate_correlations_by_model.py` | Review overall and model-level Pearson and Spearman relationships. |
+| 07 | Sensor correlations | Critical | Migrated to Google Colab | Review overall and model-level Pearson and Spearman relationships. |
 | 08 | Temporal sensor dependencies | High | `validate_sensor_multilag_autocorrelation.py`, `validate_lagged_sensor_correlations.py` | Review 5–60 minute autocorrelation and cross-sensor lagged associations within continuous sessions. |
 | 09 | Failure frequency, distribution and recurrence | Critical | `validate_failure_maintenance_patterns.py` | Reference: 233 failures, 233 corrective and 162 preventive events; review category mix and annual machine/model rates. |
 | 10 | Failure and maintenance duration | High | `validate_failure_maintenance_patterns.py` | Review failure and maintenance durations against simulation assumptions. |
