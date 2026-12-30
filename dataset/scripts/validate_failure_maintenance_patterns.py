@@ -2,7 +2,7 @@ import csv
 import math
 import statistics
 from array import array
-from bisect import bisect_left, bisect_right
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -20,8 +20,6 @@ FAILURE_TARGETS = {
 MODEL_NAMES = ("Atlas CM-400", "Atlas CM-600", "Atlas CM-800 HD")
 YEAR_HOURS = 365.25 * 24
 HOURS_PER_OPERATING_YEAR = 16 * 260
-HORIZON_HOURS = 24
-SPLITS = ("train", "validation", "test")
 PRECURSOR_THRESHOLDS = {
     "vibration": 0.5,
     "temperature": 3.0,
@@ -264,100 +262,6 @@ def print_phase_5(machines, events):
     print("Phase 5: CALCULATIONS COMPLETED — review effect sizes, eligibility and coverage before approval.")
 
 
-def split_for(index, total):
-    if index < int(total * 0.7):
-        return "train"
-    if index < int(total * 0.85):
-        return "validation"
-    return "test"
-
-
-def print_phase_6(machines, events):
-    print("\n" + "=" * 78)
-    print("PHASE 6 — INITIAL MACHINE LEARNING READINESS")
-    print("=" * 78)
-    episode_splits = defaultdict(Counter)
-    labeled = defaultdict(Counter)
-    sums = defaultdict(lambda: defaultdict(float))
-    all_categories = Counter()
-    censored = 0
-    positives = 0
-    episodes_with_positive = 0
-    split_boundaries = {}
-
-    for machine, data in sorted(machines.items()):
-        n = len(data["time"])
-        times, hours = data["time"], data["hours"]
-        boundaries = (int(n * 0.7), int(n * 0.85))
-        split_boundaries[machine] = (datetime.fromtimestamp(times[boundaries[0]]).date(), datetime.fromtimestamp(times[boundaries[1]]).date())
-        labels = bytearray(n)
-
-        last_event_end = float("-inf")
-        for event in events[machine]:
-            if event["type"] != "FAILURE":
-                last_event_end = max(last_event_end, event["end"])
-                continue
-            first_valid = bisect_left(times, last_event_end) if last_event_end != float("-inf") else 0
-            end_index = bisect_left(times, event["start"])
-            if not end_index:
-                continue
-            anchor = hours[end_index - 1]
-            first = bisect_left(hours, anchor - HORIZON_HOURS, first_valid, end_index)
-            if first < end_index:
-                labels[first:end_index] = bytes([1]) * (end_index - first)
-                episodes_with_positive += 1
-            event_split = split_for(end_index - 1, n)
-            episode_splits[event_split][event["failure"]] += 1
-            all_categories[event["failure"]] += 1
-
-        last_start = bisect_left(hours, hours[-1] - HORIZON_HOURS)
-        labels[last_start:] = bytes([2]) * (n - last_start)
-        censored += n - last_start
-
-        for i, label in enumerate(labels):
-            group = split_for(i, n)
-            key = "positive" if label == 1 else "censored" if label == 2 else "negative"
-            labeled[group][key] += 1
-            if label == 1:
-                positives += 1
-            if label != 2:
-                for sensor in SENSORS:
-                    sums[group, key][sensor] += data[sensor][i]
-
-    print(f"6.1 Prediction target: next FAILURE within {HORIZON_HOURS} operating hours, before intervening maintenance.")
-    print(f"Failure events represented in positive windows: {episodes_with_positive}; positively labeled readings: {positives:,}")
-    print(f"Right-censored final-window readings: {censored:,} (excluded from positive/negative assessment).")
-    print("6.2 Per-machine chronological split, row fractions 70%/15%/15%")
-    print(f"{'Machine':<20} {'Train ends':>12} {'Validation ends':>17}")
-    for machine, boundaries in sorted(split_boundaries.items()):
-        print(f"{machine:<20} {str(boundaries[0]):>12} {str(boundaries[1]):>17}")
-
-    print("\n6.3 Label and failure-event balance by temporal split")
-    print(f"{'Split':<13} {'Negative':>12} {'Positive':>12} {'Censored':>12} {'Positive %':>12} {'Failures':>10}")
-    for split in SPLITS:
-        counts = labeled[split]
-        eligible = counts["positive"] + counts["negative"]
-        positive_rate = counts["positive"] / eligible * 100 if eligible else 0
-        print(f"{split:<13} {counts['negative']:>12,} {counts['positive']:>12,} {counts['censored']:>12,} {positive_rate:>11.2f}% {sum(episode_splits[split].values()):>10}")
-        print("    failure types: " + ", ".join(f"{name}={episode_splits[split][name]}" for name in FAILURE_TARGETS))
-
-    print("\n6.4 Sensor means for labeled readings (descriptive separation only)")
-    print(f"{'Split':<13} {'Class':<10} {'Count':>11}" + "".join(f"{sensor:>19}" for sensor in SENSORS))
-    for split in SPLITS:
-        for key in ("negative", "positive"):
-            count = labeled[split][key]
-            print(f"{split:<13} {key:<10} {count:>11,}" + "".join(f"{number(sums[split, key][sensor] / count if count else None, 3):>19}" for sensor in SENSORS))
-
-    print("\n6.5 Assessment constraints")
-    print("- Only telemetry and its past history may be model features; event fields and next-failure labels are targets, never inputs.")
-    print("- Adjacent rows from one failure episode are correlated; use episode-aware metrics and a temporal gap around split boundaries.")
-    print("- A per-machine chronological split is a diagnostic, not a finalized leakage-safe experiment protocol.")
-    print("- Evaluate model generalization by machine and by CM-400/CM-600/CM-800 HD; installation dates differ.")
-    print("- Check class minority support per split, baseline models, class-wise recall, precision and calibration before declaring readiness.")
-    print("- Operator setup errors have no required precursor; no algorithm can be assumed to predict them.")
-    print("Phase 6: REVIEW REQUIRED — do not infer final GO/NO-GO from descriptive statistics alone.")
-
-
 def main():
     events = load_events()
     machines = load_telemetry()
@@ -367,8 +271,7 @@ def main():
     print(f"Validation dataset: {sum(len(data['time']) for data in machines.values()):,} telemetry rows; {sum(len(e) for e in events.values()):,} events; {len(machines)} machines.")
     print_phase_4(machines, events)
     print_phase_5(machines, events)
-    print_phase_6(machines, events)
-    print("\nALL THREE PHASES EXECUTED — statistical interpretation and approval remain pending.")
+    print("\nDATASET EVENT AND DEGRADATION CHECKS EXECUTED — statistical interpretation and approval remain pending.")
 
 
 if __name__ == "__main__":

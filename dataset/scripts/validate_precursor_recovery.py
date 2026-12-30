@@ -3,19 +3,13 @@ import math
 from array import array
 from bisect import bisect_left
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 DATASET_DIR = Path(__file__).resolve().parent.parent
 SENSORS = ("vibration", "temperature", "motor_load", "coolant_pressure")
 THRESHOLDS = {"vibration": 0.5, "temperature": 3, "motor_load": 8, "coolant_pressure": 0.5}
-CUTOFFS = (datetime(2026, 6, 1, tzinfo=timezone.utc).timestamp(),
-           datetime(2026, 9, 1, tzinfo=timezone.utc).timestamp())
 HORIZON = 24
-EMBARGO = 24
-CATEGORIES = ("TOOL_FAILURE", "SPINDLE_FAILURE", "COOLING_SYSTEM_FAILURE",
-              "MOTOR_AXIS_FAILURE", "LUBRICATION_FAILURE", "OPERATOR_SETUP_ERROR")
-SPLITS = ("train", "validation", "test")
 
 
 def read_events():
@@ -168,91 +162,6 @@ def phase_5(machines, events):
     print("Caution: model-specific means and sampled control windows are exploratory; no causal recovery claim.")
 
 
-def label_and_split(machines, events):
-    print("\n" + "=" * 76)
-    print("PHASE 6 FOLLOW-UP — EVENT-AWARE LABELS AND COMMON TIME SPLITS")
-    print("=" * 76)
-    labels = defaultdict(Counter)
-    episodes = defaultdict(Counter)
-    by_model = defaultdict(Counter)
-    audit = Counter()
-    positives = 0
-
-    for machine, data in sorted(machines.items()):
-        times, hours = data["time"], data["hours"]
-        n = len(times)
-        intervals = events.get(machine, [])
-        boundaries = [bisect_left(times, cutoff) for cutoff in CUTOFFS]
-        for cutoff, index in zip(CUTOFFS, boundaries):
-            if index < n:
-                print(f"Split boundary {datetime.fromtimestamp(cutoff, timezone.utc).date()} on {machine}: reading index {index:,}/{n:,}")
-        boundary_hours = [hours[min(i, n - 1)] for i in boundaries if 0 < i < n]
-
-        segment_start = 0
-        intervals_with_end = intervals + [{"start": float("inf"), "end": float("inf"), "failure": "", "maintenance": ""}]
-        for event in intervals_with_end:
-            end_index = bisect_left(times, event["start"])
-            after_index = bisect_left(times, event["end"]) if math.isfinite(event["end"]) else n
-            if end_index > segment_start:
-                start_hours = hours[segment_start]
-                end_hours = hours[end_index - 1]
-                if event["failure"]:
-                    episode_split = "train" if event["start"] < CUTOFFS[0] else "validation" if event["start"] < CUTOFFS[1] else "test"
-                    episodes[episode_split][event["failure"]] += 1
-                for i in range(segment_start, end_index):
-                    t, h = times[i], hours[i]
-                    split = "train" if t < CUTOFFS[0] else "validation" if t < CUTOFFS[1] else "test"
-                    if any(abs(h - b) <= EMBARGO for b in boundary_hours):
-                        labels[split]["embargo"] += 1
-                        continue
-                    remaining = end_hours - h
-                    if event["failure"] and remaining <= HORIZON:
-                        label = "positive"
-                        positives += 1
-                    elif remaining < HORIZON:
-                        label = "censored"
-                    else:
-                        label = "negative"
-                    labels[split][label] += 1
-                    by_model[(split, data["model"])][label] += 1
-                    if label == "positive":
-                        audit["positive_to_failure"] += 1
-                        if event["maintenance"] == "PREVENTIVE":
-                            audit["positive_before_preventive"] += 1
-                    elif label == "negative" and remaining < HORIZON:
-                        audit["negative_without_24h"] += 1
-                    if label != "embargo" and (i < segment_start or i >= end_index):
-                        audit["out_of_segment"] += 1
-            segment_start = after_index
-
-    print("\n6.6 Labels under 24-operating-hour horizon with next-event censoring")
-    print("Every reading is labeled from the next uninterrupted operating segment: positive if next event is a failure within 24 operating h; censored if any non-failure stop or dataset end occurs earlier.")
-    print(f"{'Split':<13} {'Negative':>12} {'Positive':>12} {'Censored':>12} {'Embargo':>12} {'Positive %':>12}")
-    for split in SPLITS:
-        x = labels[split]
-        eligible = x["negative"] + x["positive"]
-        ratio = 100 * x["positive"] / eligible if eligible else 0
-        print(f"{split:<13} {x['negative']:>12,} {x['positive']:>12,} {x['censored']:>12,} {x['embargo']:>12,} {ratio:>11.2f}%")
-
-    print("\n6.7 Independent failure episodes by global calendar split (not row counts)")
-    for split in SPLITS:
-        print(f"{split}: total={sum(episodes[split].values())}; " + ", ".join(f"{key}={episodes[split][key]}" for key in CATEGORIES))
-    print("\n6.8 Positive/negative counts by model")
-    for key in sorted(by_model):
-        counts = by_model[key]
-        print(f"{key[0]} / {key[1]}: positive={counts['positive']:,}, negative={counts['negative']:,}, censored={counts['censored']:,}")
-
-    print("\n6.9 Label integrity audit")
-    print(f"Positive readings before next failure: {audit['positive_to_failure']:,}")
-    print(f"Positive readings incorrectly tied to preventive maintenance: {audit['positive_before_preventive']:,}")
-    print(f"Negatives without 24h observed segment exposure: {audit['negative_without_24h']:,}")
-    print(f"Out-of-segment assignments: {audit['out_of_segment']:,}")
-    print(f"Total positively labeled readings: {positives:,}")
-    print(f"Embargo: +/- {EMBARGO} accumulated operating hours at fixed UTC cutoffs 2026-06-01 and 2026-09-01; also ensure history-only feature construction.")
-    print("Caveats: class counts may be small; model evaluation, calibration, episode-level false alarms and holdout analysis are still required.")
-    print("FOLLOW-UP FINISHED — review all reported values before changing ML-readiness status.")
-
-
 def main():
     events = read_events()
     machines = read_telemetry()
@@ -260,7 +169,6 @@ def main():
         raise ValueError("Events contain unknown machines")
     print(f"Follow-up dataset: {sum(len(m['time']) for m in machines.values()):,} telemetry rows; {sum(len(e) for e in events.values())} distinct downtime intervals across {len(machines)} machines.")
     phase_5(machines, events)
-    label_and_split(machines, events)
 
 
 if __name__ == "__main__":

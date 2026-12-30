@@ -1,42 +1,24 @@
 # Atlas Steelworks — Dataset Validation
 
-| Test | How to test | Expected result | Description |
-|---|---|---|---|
-| 1.1–1.2 CSV schema and size | `python dataset/scripts/validate_dataset_release.py` | 8 telemetry columns; 7 event columns; 1,003,364 telemetry rows and 628 events | Checks column names, row widths and reference dataset size. |
-| 1.3 Data types | `python dataset/scripts/validate_data_types.py` | No invalid numeric values or timestamps | Checks value types and timestamp parsing. |
-| 1.4 Missing values | `python dataset/scripts/validate_missing_values.py` | No missing-value rule violations | Checks mandatory and conditionally empty fields. |
-| 1.5 Duplicate records | `python dataset/scripts/validate_duplicates.py` | No duplicate telemetry keys or event IDs | Checks uniqueness of row identifiers. |
-| 1.6 Values and ranges | `python dataset/scripts/validate_ranges.py` | No invalid categories or sensor values | Checks enumerations and defined simulation bounds. |
-| 1.7 Temporal integrity | `python dataset/scripts/validate_temporal.py` | No temporal inconsistencies | Checks ordering, shifts, dates and operating hours. |
-| 1.8 Telemetry/event consistency | `python dataset/scripts/validate_cross_file.py` | No cross-file violations; 10 machines and matching corrective events | Checks machine references and downtime alignment. |
-| 2.1 Sensor statistics | `python dataset/scripts/describe_sensors.py` | Measurements within the documented simulated ranges | Reports means, standard deviations and extrema. |
-| 2.2 Percentiles | `python dataset/scripts/describe_sensor_percentiles.py` | Percentiles computed; rare boundary values identified | Checks the range and concentration of measurements. |
-| 2.3 Boundary samples | `python dataset/scripts/inspect_sensor_boundaries.py` | 44 zero-pressure and 3 maximum-load readings | Examines unusual but allowed readings. |
-| 2.4 Cooling-failure association | `python dataset/scripts/inspect_pressure_failure_links.py` | 44 zero-pressure readings in 24-hour pre-cooling-failure windows | Checks contextual consistency of pressure anomalies. |
-| 2.5 Statistics by machine | `python dataset/scripts/describe_sensors_by_machine.py` | All 10 machines represented; plausible model variation | Compares sensor distributions across machines. |
-| 2.6 Statistical outliers | `python dataset/scripts/describe_sensor_outliers.py` | IQR outlier rates calculated for four sensors | Characterizes distribution tails, not automatic errors. |
-| 2.7 Operating bands | `python dataset/scripts/describe_sensor_bands.py` | Normal readings predominate; critical readings are rare | Checks frequencies against simulated sensor bands. |
-| 2.8 Distribution shape | `python dataset/scripts/describe_sensor_distribution.py` | Skewness and kurtosis calculated for all sensors | Examines asymmetry and heavy tails. |
-| 2.9 Distributions by model | `python dataset/scripts/describe_distribution_by_model.py` | Model-specific shape statistics produced | Checks variation in the tails across machine models. |
-| 2.10 Sensor histograms | `python dataset/scripts/plot_sensor_histograms.py` | Four readable SVG histograms produced | Visualizes normalized sensor distributions by model. |
-| 3.1 Overall correlation | `python dataset/scripts/validate_correlations.py` | Pearson and Spearman matrices produced without undefined values | Examines simultaneous sensor relationships. |
-| 3.2 Correlations by model | `python dataset/scripts/validate_correlations_by_model.py` | Three model-level correlation matrices produced | Checks whether relationships differ by model. |
-| 3.3 Correlations by machine | `python dataset/scripts/validate_correlations_by_machine.py` | Ten machine-level correlation reports produced | Checks individual-machine variability. |
-| 3.4 Operating-hours correlation | `python dataset/scripts/validate_operating_hours_correlations.py` | Per-machine correlations computed; no strong global linear trend | Checks long-run associations with accumulated hours. |
-| 3.5 Five-minute autocorrelation | `python dataset/scripts/validate_sensor_autocorrelation.py` | Positive autocorrelation; nonconsecutive gaps excluded | Checks short-term temporal persistence. |
-| 3.6 Multiple-lag autocorrelation | `python dataset/scripts/validate_sensor_multilag_autocorrelation.py` | Correlations generally decline from 5 to 60 minutes | Checks temporal persistence at several horizons. |
-| 3.7 Lagged cross-sensor correlation | `python dataset/scripts/validate_lagged_sensor_correlations.py` | 0–60-minute associations computed | Examines sensor relationships across time. |
-| 3.8 Lag direction comparison | `python dataset/scripts/validate_lag_directionality.py` | Forward and reverse correlations reported | Examines temporal asymmetry without causal claims. |
-| 3.9 Decile relationships | `python dataset/scripts/validate_nonlinear_sensor_associations.py` | Target means reported for ten source quantiles | Checks potential nonlinear association patterns. |
-| 3.10 Deciles by model | `python dataset/scripts/validate_nonlinear_associations_by_model.py` | Model results use shared decile boundaries | Compares relationships across models consistently. |
-| 3.11 Decile charts | `python dataset/scripts/plot_sensor_deciles_by_model.py` | Three readable SVG charts produced | Visually compares decile trends by machine model. |
-| 4.1–4.7 Failures and maintenance | `python dataset/scripts/validate_phases_4_5_6.py` | 233 failures; 233 corrective and 162 preventive events; consistent intervals | Checks event mix, recurrence, duration and maintenance scheduling. |
-| 5.1–5.3 Degradation and recovery | `python dataset/scripts/validate_phases_4_5_6.py` | No downtime telemetry; precursors and post-maintenance recovery observed | Checks simulated sensor behavior around failures and interventions. |
-| 5.4–5.6 Precursor specificity | `python dataset/scripts/validate_phases_5_6_followup.py` | Alert rates and model-level recovery statistics produced | Checks precursor coverage and normal-operation control windows. |
-| 6.1–6.9 Dataset labeling audit | `python dataset/scripts/validate_phases_5_6_followup.py` | Zero invalid positive/negative segment assignments | Checks illustrative event-aware labels and chronological splits. |
-| 6.10–6.13 Reference alerts | `python dataset/scripts/validate_ml_rule_baseline.py` | Confusion matrices and episode coverage produced | Provides an optional fixed-rule baseline, not a trained model. |
-| 6.14 Alert episode diagnostics | `python dataset/scripts/validate_ml_alert_episodes.py` | Lead time and cooldown-adjusted false alerts reported | Evaluates the illustrative rule at episode level. |
-| Release reproducibility | `python dataset/scripts/validate_dataset_release.py` | PASS; byte-identical seed-42 CSV regeneration and expected event counts | Checks deterministic regeneration without overwriting local files. |
+The 15 consolidated dataset validation groups below are the approved scope for the planned Google Colab notebook. Reference outcomes apply to the seed-42 simulation. Run the listed scripts from the repository root as `python dataset/scripts/<script_name>.py`. Multiple groups may share a script. ML-specific labeling, splitting and model/alert evaluation are outside this validation scope.
+
+| ID | Validation | Importance | Scripts | Expected result / review criterion |
+|---|---|---|---|---|
+| 01 | CSV schema, structure and data types | Critical | `validate_dataset_release.py`, `validate_data_types.py` | 8 telemetry fields, 7 event fields, valid types and timestamps; reference counts 1,003,364 and 628. |
+| 02 | Missing values and duplicate records | Critical | `validate_missing_values.py`, `validate_duplicates.py` | Zero missing-value rule violations or duplicate keys. |
+| 03 | Allowed values and sensor ranges | Critical | `validate_ranges.py` | Zero invalid categories or out-of-range measurements. |
+| 04 | Temporal integrity | Critical | `validate_temporal.py` | Valid dates, shifts, five-minute alignment and operating-hours progression. |
+| 05 | Telemetry, event and maintenance consistency | Critical | `validate_cross_file.py` | Matching machine references and corrective events; no telemetry during downtime. |
+| 06 | Descriptive statistics and sensor distributions | Critical | `describe_sensors.py`, `describe_sensor_percentiles.py`, `describe_sensors_by_machine.py`, `describe_sensor_outliers.py`, `describe_sensor_bands.py`, `plot_sensor_histograms.py` | Review summary statistics, percentiles, model/machine distributions, IQR tails, operating bands and histograms. |
+| 07 | Sensor correlations | Critical | `validate_correlations.py`, `validate_correlations_by_model.py` | Review overall and model-level Pearson and Spearman relationships. |
+| 08 | Temporal sensor dependencies | High | `validate_sensor_multilag_autocorrelation.py`, `validate_lagged_sensor_correlations.py` | Review 5–60 minute autocorrelation and cross-sensor lagged associations within continuous sessions. |
+| 09 | Failure frequency, distribution and recurrence | Critical | `validate_failure_maintenance_patterns.py` | Reference: 233 failures, 233 corrective and 162 preventive events; review category mix and annual machine/model rates. |
+| 10 | Failure and maintenance duration | High | `validate_failure_maintenance_patterns.py` | Review failure and maintenance durations against simulation assumptions. |
+| 11 | Preventive maintenance intervals | Critical | `validate_failure_maintenance_patterns.py` | Reference: mean 501.66 operating hours; range 450.08–549.58. |
+| 12 | Pre-failure degradation and precursor coverage | Critical | `validate_failure_maintenance_patterns.py`, `validate_precursor_recovery.py`, `inspect_pressure_failure_links.py` | Review pre-failure sensor shifts, coverage by type/model and contextual zero-pressure readings. |
+| 13 | Post-maintenance recovery | Critical | `validate_failure_maintenance_patterns.py`, `validate_precursor_recovery.py` | Review pre/post sensor differences overall and by model. |
+| 14 | Precursor specificity and normal-operation windows | Critical | `validate_precursor_recovery.py` | Compare exploratory precursor alerts with sampled normal-operation controls; not a predictive performance test. |
+| 15 | Deterministic dataset generation | Critical | `validate_dataset_release.py` | Byte-identical seed-42 regeneration and expected record counts without overwriting local CSVs. |
 
 ## Dataset purpose
 
