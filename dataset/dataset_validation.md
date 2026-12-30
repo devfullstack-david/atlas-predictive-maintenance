@@ -7,7 +7,7 @@ The 15 consolidated dataset validation groups below are the approved scope for t
 | 01 | CSV schema, structure and data types | Critical | Migrated to Google Colab (shared release check retained under 15) | 8 telemetry fields, 7 event fields, valid types and timestamps; reference counts 1,003,364 and 628. |
 | 02 | Missing values and duplicate records | Critical | Migrated to Google Colab | Zero missing-value rule violations or duplicate keys. |
 | 03 | Allowed values and sensor ranges | Critical | Migrated to Google Colab | Zero invalid categories or out-of-range measurements. |
-| 04 | Temporal integrity | Critical | `validate_temporal.py` | Valid dates, shifts, five-minute alignment and operating-hours progression. |
+| 04 | Temporal integrity | Critical | Migrated to Google Colab | Valid dates, shifts, five-minute alignment and operating-hours progression. |
 | 05 | Telemetry, event and maintenance consistency | Critical | `validate_cross_file.py` | Matching machine references and corrective events; no telemetry during downtime. |
 | 06 | Descriptive statistics and sensor distributions | Critical | `describe_sensors.py`, `describe_sensor_percentiles.py`, `describe_sensors_by_machine.py`, `describe_sensor_outliers.py`, `describe_sensor_bands.py`, `plot_sensor_histograms.py` | Review summary statistics, percentiles, model/machine distributions, IQR tails, operating bands and histograms. |
 | 07 | Sensor correlations | Critical | `validate_correlations.py`, `validate_correlations_by_model.py` | Review overall and model-level Pearson and Spearman relationships. |
