@@ -1,10 +1,10 @@
 # Atlas Steelworks — Dataset Validation
 
-The 15 consolidated dataset validation groups below are the approved scope for the planned Google Colab notebook. Reference outcomes apply to the seed-42 simulation. Run the listed scripts from the repository root as `python dataset/scripts/<script_name>.py`. Multiple groups may share a script. ML-specific labeling, splitting and model/alert evaluation are outside this validation scope.
+The 15 consolidated dataset validation groups below are the approved scope for the planned Google Colab notebook. Reference outcomes apply to the seed-42 simulation. Checks marked as migrated are documented in the Google Colab notebook. For remaining checks, run the listed scripts from the repository root as `python dataset/scripts/<script_name>.py`. Multiple groups may share a script. ML-specific labeling, splitting and model/alert evaluation are outside this validation scope.
 
 | ID | Validation | Importance | Scripts | Expected result / review criterion |
 |---|---|---|---|---|
-| 01 | CSV schema, structure and data types | Critical | `validate_dataset_release.py`, `validate_data_types.py` | 8 telemetry fields, 7 event fields, valid types and timestamps; reference counts 1,003,364 and 628. |
+| 01 | CSV schema, structure and data types | Critical | Migrated to Google Colab (shared release check retained under 15) | 8 telemetry fields, 7 event fields, valid types and timestamps; reference counts 1,003,364 and 628. |
 | 02 | Missing values and duplicate records | Critical | `validate_missing_values.py`, `validate_duplicates.py` | Zero missing-value rule violations or duplicate keys. |
 | 03 | Allowed values and sensor ranges | Critical | `validate_ranges.py` | Zero invalid categories or out-of-range measurements. |
 | 04 | Temporal integrity | Critical | `validate_temporal.py` | Valid dates, shifts, five-minute alignment and operating-hours progression. |
