@@ -14,7 +14,7 @@ The 15 consolidated dataset validation groups below are the approved scope for t
 | 08 | Temporal sensor dependencies | High | Migrated to Google Colab | Review 5–60 minute autocorrelation and cross-sensor lagged associations within continuous sessions. |
 | 09 | Failure frequency, distribution and recurrence | Critical | Migrated to Google Colab | Reference: 233 failures, 233 corrective and 162 preventive events; review category mix and annual machine/model rates. |
 | 10 | Failure and maintenance duration | High | Migrated to Google Colab | Review failure and maintenance durations against simulation assumptions. |
-| 11 | Preventive maintenance intervals | Critical | `validate_failure_maintenance_patterns.py` | Reference: mean 501.66 operating hours; range 450.08–549.58. |
+| 11 | Preventive maintenance intervals | Critical | Migrated to Google Colab | Reference: mean 501.66 operating hours; range 450.08–549.58. |
 | 12 | Pre-failure degradation and precursor coverage | Critical | `validate_failure_maintenance_patterns.py`, `validate_precursor_recovery.py`, `inspect_pressure_failure_links.py` | Review pre-failure sensor shifts, coverage by type/model and contextual zero-pressure readings. |
 | 13 | Post-maintenance recovery | Critical | `validate_failure_maintenance_patterns.py`, `validate_precursor_recovery.py` | Review pre/post sensor differences overall and by model. |
 | 14 | Precursor specificity and normal-operation windows | Critical | `validate_precursor_recovery.py` | Compare exploratory precursor alerts with sampled normal-operation controls; not a predictive performance test. |
